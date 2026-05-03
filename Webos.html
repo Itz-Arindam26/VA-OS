@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebOS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Rajdhani:wght@300;400;500;600&family=UnifrakturMaguntia&display=swap" rel="stylesheet"/>
+<style>
+/* ==================== FULL CSS ==================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  width: 100vw; height: 100vh;
+  overflow: hidden; background: #000;
+  user-select: none;
+}
+
+/* Background */
+#desktop {
+  position: fixed;
+  inset: 0;
+  background: url('images/background.jpeg') center/cover no-repeat;
+  transition: background-image 0.6s ease;
+}
+
+/* LOCK SCREEN */
+#lockScreen {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('images/Lock screen.jpeg') center/cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-align: center;
+  transition: opacity 0.75s ease;
+}
+.lock-time {
+  font-size: 6.5rem;
+  font-weight: 200;
+  letter-spacing: -4px;
+}
+.lock-date {
+  font-size: 1.4rem;
+  margin-top: 10px;
+  opacity: 0.9;
+}
+.swipe-hint {
+  position: absolute;
+  bottom: 80px;
+  font-size: 1rem;
+  opacity: 0.7;
+}
+
+/* DOCK / TASKBAR */
+#dock {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 68px;
+  background: rgba(20,20,30,0.85);
+  backdrop-filter: blur(30px);
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  z-index: 1000;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+.dock-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+.dock-icon:hover {
+  transform: scale(1.25) translateY(-8px);
+}
+.dock-icon:active {
+  transform: scale(0.9);
+}
+.dock-icon span {
+  position: absolute;
+  bottom: -18px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.8);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.dock-icon:hover span {
+  opacity: 1;
+}
+.dock-sep {
+  width: 2px;
+  height: 40px;
+  background: rgba(255,255,255,0.15);
+  margin: 0 8px;
+}
+#dockTime {
+  color: white;
+  font-size: 13px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+
+/* Desktop Icons */
+#iconGrid {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  display: grid;
+  grid-template-columns: repeat(5, 100px);
+  gap: 24px 20px;
+  z-index: 10;
+}
+.app-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  width: 90px;
+  transition: transform 0.2s;
+}
+.app-icon:hover { transform: scale(1.08); }
+.app-icon .icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+}
+.app-icon span {
+  margin-top: 8px;
+  color: white;
+  font-size: 12.5px;
+  text-shadow: 0 2px 8px black;
+  text-align: center;
+}
+
+/* WINDOW */
+.win {
+  position: fixed;
+  z-index: 200;
+  background: rgba(18,20,32,0.96);
+  backdrop-filter: blur(28px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  box-shadow: 0 25px 70px rgba(0,0,0,0.75);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 320px;
+  min-height: 240px;
+  resize: both;
+}
+.win.active { display: flex; }
+
+.win-title {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  cursor: move;
+  user-select: none;
+  gap: 10px;
+}
+.win-title span { flex: 1; color: #ddd; font-size: 13.5px; }
+.wbtn {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+}
+.wbtn.cls { background: #ff5f57; }
+.wbtn.min { background: #ffbd2e; }
+.wbtn.max { background: #28ca42; }
+.win-body { flex: 1; overflow: auto; display: flex; flex-direction: column; }
+
+/* ==================== APP SPECIFIC STYLES ==================== */
+#calcWin { width: 320px; height: 520px; }
+.calc-display { background: #0f1324; padding: 20px; text-align: right; }
+.calc-expr { color: #888; font-size: 14px; min-height: 24px; }
+.calc-result { color: white; font-size: 48px; font-weight: 300; }
+
+#clockWin { width: 340px; height: 380px; }
+#searchWin { width: 740px; height: 620px; }
+#notesWin { width: 380px; height: 420px; }
+#camWin { width: 560px; height: 460px; }
+#calWin { width: 400px; height: 460px; }
+#settingsWin { width: 460px; height: 520px; }
+
+/* Settings */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  padding: 20px;
+}
+.setting-item {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+#timePanel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 327px;
+  padding: 16px 18px;
+  background: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+  color: #fff;
+  text-align: right;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+#desktopTime {
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+#desktopDate {
+  margin-top: 6px;
+  font-size: 1.25rem;
+  color: #ffffff;
+}
+
+#weatherPanel {
+  position: absolute;
+  top: 180px;
+  right: 20px;
+  width: 320px;
+  padding: 18px;
+  background: rgba(12, 16, 28, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  backdrop-filter: blur(18px);
+  color: #eef2ff;
+  z-index: 5;
+}
+
+#weatherPanel h3 {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8fcaf9;
+}
+
+.weather-current {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.weather-current strong {
+  font-size: 2.3rem;
+}
+
+.weather-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: #c7d2ff;
+  font-size: 0.9rem;
+}
+
+.weather-forecast {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.weather-forecast-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  color: #dde4ff;
+}
+
+.weather-forecast-card small {
+  color: #99b9ff;
+}
+
+.weather-forecast-card .icon {
+  font-size: 1.4rem;
+}
+
+.weather-error {
+  margin-top: 10px;
+  color: #ff9aa2;
+  font-size: 0.92rem;
+}
+
+/* All other existing styles from original (condensed) */
+.se-wrap, .cam-body, .notes-inner, .cal-inner, .clock-face { flex: 1; }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-time" id="lockTime" style="font-size: 15rem;">00:00</div>
+  <div class="lock-date" id="lockDate" style="font-size: 3rem;"></div>
+  <div class="swipe-hint">Click or press any key to unlock</div>
+</div>
+
+<!-- DESKTOP -->
+<div id="desktop">
+
+  <!-- Desktop Icons -->
+  <div id="iconGrid">
+    <!-- Will be populated by JS -->
+  </div>
+
+  <!-- WINDOWS -->
+  <!-- Search -->
+  <div class="win" id="searchWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('searchWin')"></button>
+      <button class="wbtn min" onclick="closeApp('searchWin')"></button>
+      <button class="wbtn max" onclick="maxApp('searchWin')"></button>
+      <span>Instant Checkmate</span>
+    </div>
+    <div class="win-body">
+      <div class="se-wrap" style="padding:30px; text-align:center; background:#0a0a0f;">
+        <h1 style="font-size:42px; color:#c8a96e; margin-bottom:10px;">INSTANT CHECKMATE</h1>
+        <input id="seQ" type="text" placeholder="Search anything..." style="width:80%; max-width:500px; padding:14px; font-size:18px; border-radius:999px; border:none; background:rgba(255,255,255,0.1); color:white;" onkeydown="if(event.key==='Enter') seSearch()">
+        <button onclick="seSearch()" style="margin-left:10px; padding:14px 28px; border-radius:999px; background:#c8a96e; border:none; font-weight:bold;">Search</button>
+        <div id="seResults" style="margin-top:30px; text-align:left; max-width:600px; margin-left:auto; margin-right:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator -->
+  <div class="win" id="calcWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('calcWin')"></button>
+      <button class="wbtn min" onclick="closeApp('calcWin')"></button>
+      <button class="wbtn max" onclick="maxApp('calcWin')"></button>
+      <span>Calculator</span>
+    </div>
+    <div class="win-body">
+      <div class="calc-display">
+        <div class="calc-expr" id="calcExpr"></div>
+        <div class="calc-result" id="calcResult">0</div>
+      </div>
+      <div class="calc-keys" id="calcKeys" style="display:grid;grid-template-columns:repeat(4,1fr);flex:1;gap:2px;background:#111;padding:8px;">
+        <!-- Buttons added by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Clock -->
+  <div class="win" id="clockWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('clockWin')"></button>
+      <button class="wbtn min" onclick="closeApp('clockWin')"></button>
+      <button class="wbtn max" onclick="maxApp('clockWin')"></button>
+      <span>Clock</span>
+    </div>
+    <div class="win-body">
+      <div class="clock-face" style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:20px;">
+        <canvas id="analogClock" width="200" height="200"></canvas>
+        <div id="digitalTime" style="font-size:42px;letter-spacing:4px;color:white;"></div>
+        <div id="digitalDate" style="color:#aaa;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather -->
+  <div class="win" id="weatherWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('weatherWin')"></button>
+      <button class="wbtn min" onclick="closeApp('weatherWin')"></button>
+      <button class="wbtn max" onclick="maxApp('weatherWin')"></button>
+      <span>Weather</span>
+    </div>
+    <div class="win-body" style="padding:20px;display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input id="weatherCity" type="text" placeholder="City name" style="flex:1;padding:14px;border-radius:16px;border:none;background:rgba(255,255,255,0.08);color:white;font-size:1rem;">
+        <button onclick="fetchWeather(document.getElementById('weatherCity').value)" style="padding:14px 18px;border:none;border-radius:16px;background:#5bc8ff;color:#08111f;font-weight:700;cursor:pointer;">Search</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;">
+        <div>
+          <div id="weatherCityLabel" style="font-size:1.25rem;font-weight:700;color:white;">Delhi</div>
+          <div id="weatherDesc" style="color:#9bb7ff;margin-top:6px;">Loading weather data...</div>
+        </div>
+        <div id="weatherAppIcon" style="font-size:3rem;">☁️</div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:120px;background:rgba(255,255,255,0.05);border-radius:16px;padding:14px;">
+          <div style="font-size:2.5rem;font-weight:700;color:white;" id="weatherAppTemp">--°C</div>
+          <div style="color:#b0c4ff;margin-top:6px;">Temperature</div>
+        </div>
+        <div style="flex:1;min-width:120px;background:rgba(255,255,255,0.05);border-radius:16px;padding:14px;">
+          <div style="color:#9bb7ff;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.1em;">Details</div>
+          <div class="weather-row"><span>Feels like</span><strong id="weatherAppFeels">--°C</strong></div>
+          <div class="weather-row"><span>Wind</span><strong id="weatherAppWind">-- km/h</strong></div>
+          <div class="weather-row"><span>Humidity</span><strong id="weatherAppHumidity">--%</strong></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.9rem;color:#99b9ff;margin-bottom:8px;">3-day forecast</div>
+        <div class="weather-forecast" id="weatherAppForecast"></div>
+      </div>
+      <div id="weatherAppError" class="weather-error" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Calendar -->
+  <div class="win" id="calWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('calWin')"></button>
+      <button class="wbtn min" onclick="closeApp('calWin')"></button>
+      <button class="wbtn max" onclick="maxApp('calWin')"></button>
+      <span>Calendar</span>
+    </div>
+    <div class="win-body">
+      <div class="cal-inner" style="padding:20px;">
+        <div class="cal-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <button onclick="calNav(-1)" style="font-size:24px;background:none;border:none;color:#5bc8ff;">‹</button>
+          <h2 id="calTitle" style="color:white;"></h2>
+          <button onclick="calNav(1)" style="font-size:24px;background:none;border:none;color:#5bc8ff;">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center; color:white;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera -->
+  <div class="win" id="camWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('camWin')"></button>
+      <button class="wbtn min" onclick="closeApp('camWin')"></button>
+      <button class="wbtn max" onclick="maxApp('camWin')"></button>
+      <span>Camera</span>
+    </div>
+    <div class="win-body">
+      <div class="cam-body" style="position:relative;background:#000;flex:1;display:flex;align-items:center;justify-content:center;">
+        <video id="camVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover;"></video>
+        <button onclick="takePhoto()" style="position:absolute;bottom:30px;width:70px;height:70px;border-radius:50%;border:5px solid white;background:rgba(255,255,255,0.2);font-size:32px;">📷</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="win" id="notesWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('notesWin')"></button>
+      <button class="wbtn min" onclick="closeApp('notesWin')"></button>
+      <button class="wbtn max" onclick="maxApp('notesWin')"></button>
+      <span>Notes</span>
+    </div>
+    <div class="win-body">
+      <div class="notes-inner" style="padding:16px;display:flex;flex-direction:column;gap:12px;height:100%;">
+        <div id="notesList" style="max-height:140px;overflow:auto;"></div>
+        <textarea id="notesTa" style="flex:1;background:rgba(255,255,255,0.08);border:none;border-radius:12px;padding:14px;color:white;resize:none;" placeholder="Write something..."></textarea>
+        <div style="display:flex;gap:10px;">
+          <button onclick="saveNote()" style="flex:1;padding:10px;background:#2c6fd1;border:none;border-radius:8px;color:white;">Save</button>
+          <button onclick="newNote()" style="flex:1;padding:10px;background:rgba(255,255,255,0.15);border:none;border-radius:8px;color:white;">New</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="win" id="settingsWin">
+    <div class="win-title">
+      <button class="wbtn cls" onclick="closeApp('settingsWin')"></button>
+      <button class="wbtn min" onclick="closeApp('settingsWin')"></button>
+      <button class="wbtn max" onclick="maxApp('settingsWin')"></button>
+      <span>Settings</span>
+    </div>
+    <div class="win-body">
+      <div style="padding:24px;color:white;">
+        <h2>Appearance</h2>
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label>Wallpaper</label><br>
+            <button onclick="changeWallpaper(0)" style="margin:5px; padding: 0.25rem; background-color: #ffffff; color: #000; border-radius: 50px;">Default</button>
+            <button onclick="changeWallpaper(1)" style="margin:5px;padding: 0.25rem; background-color: #ffffff; color: #000; border-radius: 50px;">Forest</button>
+            <button onclick="changeWallpaper(2)" style="margin:5px;padding: 0.5rem; background-color: #ffffff; color: #000; border-radius: 50px;">City</button>
+          </div>
+          <div class="setting-item">
+            <label>Brightness</label><br>
+            <input type="range" id="brightnessSlider" min="50" max="100" value="100" style="width:100%" oninput="document.getElementById('desktop').style.filter = 'brightness(' + this.value + '%)'">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="timePanel">
+  <div id="desktopTime">00:00</div>
+  <div id="desktopDate">Monday, January 1</div>
+</div>
+
+<div id="weatherPanel">
+  <h3>Weather</h3>
+  <div class="weather-current">
+    <div>
+      <strong id="panelTemp">--°C</strong>
+      <div id="panelLocation" style="font-size:0.95rem;color:#c7d2ff;margin-top:6px;">Delhi, India</div>
+    </div>
+    <div id="panelIcon" style="font-size:2.4rem;">☁️</div>
+  </div>
+  <div id="panelCondition" style="margin-top:10px;color:#cbd5ff;">Loading Delhi weather...</div>
+  <div class="weather-row"><span>Feels like</span><span id="panelFeels">--°C</span></div>
+  <div class="weather-row"><span>Wind</span><span id="panelWind">-- km/h</span></div>
+  <div class="weather-forecast" id="panelForecast"></div>
+  <div class="weather-error"></div>
+</div>
+
+<!-- DOCK -->
+<div id="dock">
+  <div class="dock-icon" onclick="openApp('searchWin')" title="Search"><img src="images/Search.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Search</span></div>
+  <div class="dock-icon" onclick="openApp('calcWin')" title="Calculator"><img src="images/calculator.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Calculator</span></div>
+  <div class="dock-icon" onclick="openApp('clockWin')" title="Clock"><img src="images/clock.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Clock</span></div>
+  <div class="dock-icon" onclick="openApp('weatherWin')" title="Weather"><div style="font-size:28px;line-height:1.2;">☁️</div><span>Weather</span></div>
+  <div class="dock-icon" onclick="openApp('calWin')" title="Calendar"><img src="images/calendar.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Calendar</span></div>
+  <div class="dock-icon" onclick="openApp('camWin')" title="Camera"><img src="images/camera.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Camera</span></div>
+  <div class="dock-icon" onclick="openApp('notesWin')" title="Notes"><img src="images/notes.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Notes</span></div>
+  <div class="dock-icon" onclick="openApp('settingsWin')" title="Settings"><img src="images/settings.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"><span>Settings</span></div>
+  <div class="dock-sep"></div>
+  <div id="dockTime" style="font-weight:600; font-size: 1.5rem;">00:00</div>
+</div>
+
+<script>
+// ==================== JS ====================
+let topZ = 300;
+const winPos = {};
+
+function pad(n){ return String(n).padStart(2,'0'); }
+
+// Clock functions
+function tickLock() {
+  const now = new Date();
+  const timeEl = document.getElementById('lockTime');
+  const dateEl = document.getElementById('lockDate');
+  if (timeEl) timeEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  if (dateEl) {
+    const D = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    dateEl.textContent = D[now.getDay()] + ', ' + M[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+  }
+  setTimeout(tickLock, 1000);
+}
+
+function tickDock() {
+  const now = new Date();
+  document.getElementById('dockTime').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  setTimeout(tickDock, 1000);
+}
+
+// Unlock
+function doUnlock() {
+  const ls = document.getElementById('lockScreen');
+  ls.style.opacity = '0';
+  setTimeout(() => ls.style.display = 'none', 800);
+}
+document.getElementById('lockScreen').addEventListener('click', doUnlock);
+document.addEventListener('keydown', doUnlock);
+
+// Open / Close Apps
+function openApp(id) {
+  const win = document.getElementById(id);
+  if (!win) return;
+  win.classList.add('active');
+  win.style.zIndex = ++topZ;
+  if (!winPos[id]) {
+    win.style.left = (80 + Math.random() * 200) + 'px';
+    win.style.top = (60 + Math.random() * 120) + 'px';
+    winPos[id] = true;
+  }
+  if (id === 'camWin') startCamera();
+  if (id === 'calWin') renderCal();
+  if (id === 'clockWin') drawClock();
+}
+
+function closeApp(id) {
+  const win = document.getElementById(id);
+  if (win) win.classList.remove('active');
+  if (id === 'camWin') stopCamera();
+}
+
+function maxApp(id) {
+  const w = document.getElementById(id);
+  if (!w) return;
+  if (w.dataset.max === '1') {
+    w.style.left = w.dataset.pl || '100px';
+    w.style.top = w.dataset.pt || '100px';
+    w.style.width = w.dataset.pw || 'auto';
+    w.style.height = w.dataset.ph || 'auto';
+    w.dataset.max = '0';
+  } else {
+    w.dataset.pl = w.style.left;
+    w.dataset.pt = w.style.top;
+    w.dataset.pw = w.style.width;
+    w.dataset.ph = w.style.height;
+    w.style.left = '0';
+    w.style.top = '0';
+    w.style.width = '100vw';
+    w.style.height = 'calc(100vh - 100px)';
+    w.dataset.max = '1';
+  }
+}
+
+// Drag functionality
+let drag = null, ox = 0, oy = 0;
+
+function initDrag() {
+  document.querySelectorAll('.win-title').forEach(bar => {
+    bar.addEventListener('mousedown', e => {
+      if (e.target.classList.contains('wbtn')) return;
+      drag = bar.parentElement;
+      drag.style.zIndex = ++topZ;
+      const r = drag.getBoundingClientRect();
+      ox = e.clientX - r.left;
+      oy = e.clientY - r.top;
+    });
+  });
+
+  document.addEventListener('mousemove', e => {
+    if (!drag) return;
+    drag.style.left = (e.clientX - ox) + 'px';
+    drag.style.top = (e.clientY - oy) + 'px';
+  });
+
+  document.addEventListener('mouseup', () => { drag = null; });
+}
+
+// Calculator
+let calcExpr = '', calcDisp = '0';
+function initCalculator() {
+  const keysContainer = document.getElementById('calcKeys');
+  if (!keysContainer) return;
+  keysContainer.innerHTML = `
+    <button class="ck clr" style="grid-column:span 2" data-val="C">C</button>
+    <button class="ck op" data-val="back">⌫</button>
+    <button class="ck op" data-val="/">÷</button>
+    <button class="ck" data-val="7">7</button>
+    <button class="ck" data-val="8">8</button>
+    <button class="ck" data-val="9">9</button>
+    <button class="ck op" data-val="*">×</button>
+    <button class="ck" data-val="4">4</button>
+    <button class="ck" data-val="5">5</button>
+    <button class="ck" data-val="6">6</button>
+    <button class="ck op" data-val="-">−</button>
+    <button class="ck" data-val="1">1</button>
+    <button class="ck" data-val="2">2</button>
+    <button class="ck" data-val="3">3</button>
+    <button class="ck op" data-val="+">+</button>
+    <button class="ck" data-val="0" style="grid-column:span 2;">0</button>
+    <button class="ck" data-val=".">.</button>
+    <button class="ck eq" data-val="=">=</button>
+  `;
+
+  keysContainer.addEventListener('click', e => {
+    const btn = e.target.closest('[data-val]');
+    if (!btn) return;
+    const v = btn.dataset.val;
+    const resultEl = document.getElementById('calcResult');
+    const exprEl = document.getElementById('calcExpr');
+
+    if (v === 'C') { calcExpr = ''; calcDisp = '0'; }
+    else if (v === 'back') { calcExpr = calcExpr.slice(0, -1); calcDisp = calcExpr || '0'; }
+    else if (v === '=') {
+      try {
+        const r = Function('"use strict";return (' + calcExpr + ')')();
+        exprEl.textContent = calcExpr + ' =';
+        calcDisp = String(r);
+        calcExpr = String(r);
+      } catch(e) { calcDisp = 'Error'; calcExpr = ''; }
+    } else {
+      if (calcDisp === 'Error') { calcExpr = ''; calcDisp = '0'; }
+      calcExpr += v === '×' ? '*' : v === '÷' ? '/' : v;
+      calcDisp = calcExpr;
+    }
+    resultEl.textContent = calcDisp;
+    if (v !== '=') exprEl.textContent = calcExpr || '0';
+  });
+}
+
+// Clock
+const clkCanvas = document.getElementById('analogClock');
+let clkCtx;
+function drawClock() {
+  if (!clkCanvas) return;
+  if (!clkCtx) clkCtx = clkCanvas.getContext('2d');
+  const now = new Date();
+  const W = clkCanvas.width, R = W / 2;
+  clkCtx.clearRect(0, 0, W, W);
+
+  // Face
+  clkCtx.beginPath();
+  clkCtx.arc(R, R, R - 8, 0, Math.PI * 2);
+  clkCtx.fillStyle = '#1a1f38';
+  clkCtx.fill();
+
+  // Hands
+  const s = now.getSeconds() + now.getMilliseconds() / 1000;
+  const m = now.getMinutes() + s / 60;
+  const h = (now.getHours() % 12) + m / 60;
+
+  function hand(angle, len, width, color) {
+    const a = angle - Math.PI / 2;
+    clkCtx.beginPath();
+    clkCtx.moveTo(R, R);
+    clkCtx.lineTo(R + Math.cos(a) * len, R + Math.sin(a) * len);
+    clkCtx.strokeStyle = color;
+    clkCtx.lineWidth = width;
+    clkCtx.lineCap = 'round';
+    clkCtx.stroke();
+  }
+
+  hand(h / 12 * Math.PI * 2, R * 0.45, 6, '#ddd');
+  hand(m / 60 * Math.PI * 2, R * 0.65, 4, '#ddd');
+  hand(s / 60 * Math.PI * 2, R * 0.78, 2, '#ff5555');
+
+  // Center dot
+  clkCtx.beginPath();
+  clkCtx.arc(R, R, 6, 0, Math.PI * 2);
+  clkCtx.fillStyle = '#fff';
+  clkCtx.fill();
+
+  document.getElementById('digitalTime').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+}
+
+// Calendar
+let calDate = new Date();
+function renderCal() {
+  const today = new Date();
+  const yr = calDate.getFullYear(), mo = calDate.getMonth();
+  const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calTitle').textContent = MN[mo] + ' ' + yr;
+
+  const g = document.getElementById('calGrid');
+  g.innerHTML = '';
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d => {
+    const e = document.createElement('div');
+    e.style.fontSize = '11px';
+    e.style.color = '#888';
+    e.style.padding = '6px 0';
+    e.textContent = d;
+    g.appendChild(e);
+  });
+
+  const first = (new Date(yr, mo, 1).getDay() + 6) % 7;
+  const dim = new Date(yr, mo + 1, 0).getDate();
+
+  for (let i = first - 1; i >= 0; i--) {
+    const e = document.createElement('div');
+    e.style.opacity = '0.3';
+    e.textContent = new Date(yr, mo, 0).getDate() - i;
+    g.appendChild(e);
+  }
+
+  for (let d = 1; d <= dim; d++) {
+    const e = document.createElement('div');
+    e.textContent = d;
+    e.style.padding = '8px 4px';
+    e.style.cursor = 'pointer';
+    e.style.borderRadius = '6px';
+    if (d === today.getDate() && mo === today.getMonth() && yr === today.getFullYear()) {
+      e.style.background = '#2c6fd1';
+      e.style.color = 'white';
+    }
+    e.onclick = () => alert('Selected: ' + d + '/' + (mo+1) + '/' + yr);
+    g.appendChild(e);
+  }
+}
+function calNav(d) {
+  calDate.setMonth(calDate.getMonth() + d);
+  renderCal();
+}
+
+// Camera
+let camStream = null;
+function startCamera() {
+  const video = document.getElementById('camVideo');
+  if (!video || camStream) return;
+  navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+    camStream = stream;
+    video.srcObject = stream;
+  }).catch(() => {
+    alert("Camera access denied or not available.");
+  });
+}
+function stopCamera() {
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+}
+function takePhoto() {
+  const video = document.getElementById('camVideo');
+  if (!video || !video.videoWidth) return;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const link = document.createElement('a');
+  link.download = 'photo_' + Date.now() + '.jpeg';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+// Search
+function seSearch(q) {
+  const input = document.getElementById('seQ');
+  q = q || (input ? input.value.trim() : '');
+  if (!q) return;
+  const res = document.getElementById('seResults');
+  if (!res) return;
+  res.innerHTML = `
+    <div style="padding:12px;background:rgba(255,255,255,0.08);border-radius:8px;margin-bottom:12px;cursor:pointer;" onclick="window.open('https://www.google.com/search?q=${encodeURIComponent(q)}','_blank')">
+      <b>Google</b><br><small>${q}</small>
+    </div>
+    <div style="padding:12px;background:rgba(255,255,255,0.08);border-radius:8px;cursor:pointer;" onclick="window.open('https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(q)}','_blank')">
+      <b>Wikipedia</b><br><small>${q}</small>
+    </div>
+  `;
+}
+
+// Notes
+let notes = JSON.parse(localStorage.getItem('webos_notes') || '[]');
+function renderNotes() {
+  const container = document.getElementById('notesList');
+  if (!container) return;
+  container.innerHTML = '';
+  notes.forEach((note, i) => {
+    const div = document.createElement('div');
+    div.style.padding = '8px';
+    div.style.background = 'rgba(255,255,255,0.1)';
+    div.style.marginBottom = '6px';
+    div.style.borderRadius = '6px';
+    div.style.cursor = 'pointer';
+    div.textContent = note.substring(0, 60) + (note.length > 60 ? '...' : '');
+    div.onclick = () => { document.getElementById('notesTa').value = note; };
+    container.appendChild(div);
+  });
+}
+function saveNote() {
+  const ta = document.getElementById('notesTa');
+  if (!ta) return;
+  const t = ta.value.trim();
+  if (!t) return;
+  notes.unshift(t);
+  localStorage.setItem('webos_notes', JSON.stringify(notes));
+  renderNotes();
+}
+function newNote() {
+  document.getElementById('notesTa').value = '';
+}
+
+// Wallpaper
+function changeWallpaper(n) {
+  const urls = [
+    'https://picsum.photos/id/1015/1920/1080',
+    'https://picsum.photos/id/1016/1920/1080',
+    'https://picsum.photos/id/133/1920/1080'
+  ];
+  document.getElementById('desktop').style.backgroundImage = `url('${urls[n % urls.length]}')`;
+}
+
+const weatherCodeMap = {
+  0: ['Clear', '☀️'],
+  1: ['Mainly clear', '🌤️'],
+  2: ['Partly cloudy', '⛅'],
+  3: ['Overcast', '☁️'],
+  45: ['Fog', '🌫️'],
+  48: ['Fog', '🌫️'],
+  51: ['Light drizzle', '🌦️'],
+  53: ['Moderate drizzle', '🌦️'],
+  55: ['Dense drizzle', '🌧️'],
+  61: ['Rain', '🌧️'],
+  63: ['Rain', '🌧️'],
+  65: ['Heavy rain', '⛈️'],
+  71: ['Snow', '🌨️'],
+  73: ['Snow', '🌨️'],
+  75: ['Heavy snow', '❄️'],
+  80: ['Rain showers', '🌦️'],
+  81: ['Rain showers', '🌧️'],
+  82: ['Storm showers', '⛈️'],
+  95: ['Thunderstorm', '⛈️'],
+  96: ['Thunderstorm', '⛈️'],
+  99: ['Thunderstorm', '⛈️']
+};
+
+function getWeatherLabel(code) {
+  return weatherCodeMap[code] || ['Unknown', '❔'];
+}
+
+function renderWeather(data, placeName) {
+  const [label, icon] = getWeatherLabel(data.current_weather.weathercode);
+  const temp = Math.round(data.current_weather.temperature);
+  const feels = Math.round(data.current_weather.temperature);
+  const wind = Math.round(data.current_weather.windspeed);
+
+  document.getElementById('panelTemp').textContent = temp + '°C';
+  document.getElementById('panelLocation').textContent = placeName;
+  document.getElementById('panelIcon').textContent = icon;
+  document.getElementById('panelCondition').textContent = label;
+  document.getElementById('panelFeels').textContent = feels + '°C';
+  document.getElementById('panelWind').textContent = wind + ' km/h';
+
+  document.getElementById('weatherCityLabel').textContent = placeName;
+  document.getElementById('weatherDesc').textContent = label;
+  document.getElementById('weatherAppTemp').textContent = temp + '°C';
+  document.getElementById('weatherAppFeels').textContent = feels + '°C';
+  document.getElementById('weatherAppWind').textContent = wind + ' km/h';
+  document.getElementById('weatherAppHumidity').textContent = data.hourly ? data.hourly.relativehumidity_2m[0] + '%' : '--%';
+  document.getElementById('weatherAppError').style.display = 'none';
+
+  const forecastEl = document.getElementById('weatherAppForecast');
+  forecastEl.innerHTML = '';
+  const days = data.daily.time.slice(0, 3);
+  days.forEach((day, index) => {
+    const code = data.daily.weathercode[index];
+    const [dayLabel, dayIcon] = getWeatherLabel(code);
+    const maxT = Math.round(data.daily.temperature_2m_max[index]);
+    const minT = Math.round(data.daily.temperature_2m_min[index]);
+    const card = document.createElement('div');
+    card.className = 'weather-forecast-card';
+    card.innerHTML = `<small>${new Date(day).toLocaleDateString([], { weekday: 'short' })}</small><div class="icon">${dayIcon}</div><div style="margin-top:6px;font-weight:700;">${maxT}°/${minT}°</div><div style="margin-top:4px;color:#a5b8ff;font-size:0.85rem;">${dayLabel}</div>`;
+    forecastEl.appendChild(card);
+  });
+}
+
+function fetchWeather(city) {
+  const query = (city || 'Delhi').trim();
+  const errorEl = document.getElementById('weatherAppError');
+  if (errorEl) {
+    errorEl.style.display = 'none';
+    errorEl.textContent = '';
+  }
+  const geocodeUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`;
+
+  fetch(geocodeUrl)
+    .then(res => res.json())
+    .then(loc => {
+      if (!loc.results || !loc.results.length) throw new Error('Location not found');
+      const place = loc.results[0];
+      const placeName = `${place.name}${place.country ? ', ' + place.country : ''}`;
+      const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current_weather=true&daily=weathercode,temperature_2m_max,temperature_2m_min&hourly=relativehumidity_2m&timezone=auto`;
+      return fetch(weatherUrl)
+        .then(res => res.json())
+        .then(data => ({ data, placeName }));
+    })
+    .then(({ data, placeName }) => renderWeather(data, placeName))
+    .catch(err => {
+      const errorEl2 = document.getElementById('weatherAppError');
+      if (errorEl2) {
+        errorEl2.style.display = 'block';
+        errorEl2.textContent = err.message || 'Unable to load weather';
+      }
+      console.error(err);
+    });
+}
+
+// Desktop Icons
+function createDesktopIcons() {
+  const grid = document.getElementById('iconGrid');
+  grid.innerHTML = `
+    <div class="app-icon" onclick="openApp('searchWin')"><div class="icon"><img src="images/Search.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Search</span></div>
+    <div class="app-icon" onclick="openApp('calcWin')"><div class="icon"><img src="images/calculator.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Calculator</span></div>
+    <div class="app-icon" onclick="openApp('clockWin')"><div class="icon"><img src="images/clock.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Clock</span></div>
+    <div class="app-icon" onclick="openApp('weatherWin')"><div class="icon">☁️</div><span>Weather</span></div>
+    <div class="app-icon" onclick="openApp('calWin')"><div class="icon"><img src="images/calendar.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Calendar</span></div>
+    <div class="app-icon" onclick="openApp('camWin')"><div class="icon"><img src="images/camera.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Camera</span></div>
+    <div class="app-icon" onclick="openApp('notesWin')"><div class="icon"><img src="images/notes.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Notes</span></div>
+    <div class="app-icon" onclick="openApp('settingsWin')"><div class="icon"><img src="images/settings.jpeg" alt="" srcset="" style="width: 50px; border-radius: 300px;"></div><span>Settings</span></div>
+  `;
+}
+
+// Initialize everything
+function initOS() {
+  tickLock();
+  tickDock();
+  initDrag();
+  initCalculator();
+  createDesktopIcons();
+  renderNotes();
+  fetchWeather('Delhi');
+
+  // Make windows focusable
+  document.querySelectorAll('.win').forEach(w => {
+    w.addEventListener('mousedown', () => w.style.zIndex = ++topZ);
+  });
+
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.win.active').forEach(win => win.classList.remove('active'));
+    }
+  });
+
+  // Demo: open search after load
+  setTimeout(() => {
+    // openApp('searchWin');
+  }, 1200);
+}
+
+function updateDesktopClock() {
+  const now = new Date();
+  document.getElementById('desktopTime').textContent =
+    now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('desktopDate').textContent =
+    now.toLocaleDateString([], {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric'
+    });
+}
+
+updateDesktopClock();
+setInterval(updateDesktopClock, 1000);
+
+window.onload = initOS;
+</script>
+</body>
+</html>
